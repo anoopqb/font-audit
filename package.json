@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "check-sitemap": "playwright test tests/check-sitemap.spec.ts --project=chromium",
-    "batch-check": "playwright test tests/batch-check-sitemap.spec.ts --project=chromium"
+    "batch-check": "playwright test tests/batch-check-sitemap.spec.ts --project=chromium",
+    "font-audit": "playwright test tests/batch-font-audit.spec.ts --project=chromium"
   },
   "keywords": [],
   "author": "",

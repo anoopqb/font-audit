@@ -1,0 +1,76 @@
+{
+  "csvFile": "websites.csv",
+  "totalWebsites": 2,
+  "batchSize": 1,
+  "maxPages": 1,
+  "successfulWebsites": 2,
+  "failedWebsites": 0,
+  "results": [
+    {
+      "website": "https://www.ozmanoma.com",
+      "name": "Oz Manoma",
+      "sitemapSource": "https://www.ozmanoma.com/sitemap.xml",
+      "pageSitemapUrl": "https://www.ozmanoma.com/page-sitemap.xml",
+      "pageCount": 9,
+      "auditedPageCount": 1,
+      "providers": [
+        "Adobe Fonts / Typekit",
+        "Self-hosted / custom font files"
+      ],
+      "fontFamilies": [
+        "brown-pro",
+        "BrownLLWeb-Bold",
+        "BrownLLWeb-Regular",
+        "Times New Roman"
+      ],
+      "fontAssetUrls": [
+        "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Bold.woff?x83648",
+        "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Bold.woff2",
+        "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff?x83648",
+        "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff2"
+      ],
+      "outputFile": "output/www.ozmanoma.com-font-audit.json"
+    },
+    {
+      "website": "https://www.citymarketato.com",
+      "name": "city market at o",
+      "sitemapSource": "https://www.citymarketato.com/sitemap.xml",
+      "pageSitemapUrl": "https://www.citymarketato.com/page-sitemap.xml",
+      "pageCount": 11,
+      "auditedPageCount": 1,
+      "providers": [
+        "Google Fonts",
+        "Self-hosted / custom font files"
+      ],
+      "fontFamilies": [
+        "Apple SD Gothic Neo",
+        "Arial",
+        "CircularXXSub-Book",
+        "Helvetica",
+        "Hind",
+        "Hiragino Sans GB",
+        "IBM Plex Serif",
+        "Microsoft YaHei",
+        "MS Gothic",
+        "NanumBarunGothic",
+        "pondrelight",
+        "san-serif",
+        "STXihei",
+        "Times New Roman",
+        "WenQuanYi Micro Hei"
+      ],
+      "fontAssetUrls": [
+        "https://fonts.gstatic.com/s/ibmplexserif/v20/jizBREVNn1dOx-zrZ2X3pZvkTiUa2zI.ttf",
+        "https://fonts.gstatic.com/s/ibmplexserif/v20/jizBREVNn1dOx-zrZ2X3pZvkTiUa6zUTjg.woff2",
+        "https://fonts.gstatic.com/s/ibmplexserif/v20/jizDREVNn1dOx-zrZ2X3pZvkThUY.ttf",
+        "https://fonts.gstatic.com/s/ibmplexserif/v20/jizDREVNn1dOx-zrZ2X3pZvkTiUf2zc.woff2",
+        "https://www.citymarketato.com/wp-content/themes/city-market/fonts/CircularXXSub-Book.woff",
+        "https://www.citymarketato.com/wp-content/themes/city-market/fonts/CircularXXSub-Book.woff2",
+        "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff",
+        "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff2"
+      ],
+      "outputFile": "output/www.citymarketato.com-font-audit.json"
+    }
+  ],
+  "failures": []
+}

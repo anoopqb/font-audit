@@ -1,0 +1,179 @@
+{
+  "website": "https://www.ozmanoma.com",
+  "name": "Oz Manoma",
+  "sitemapSource": "https://www.ozmanoma.com/sitemap.xml",
+  "pageSitemapUrl": "https://www.ozmanoma.com/page-sitemap.xml",
+  "pageCount": 9,
+  "auditedPageCount": 1,
+  "providers": [
+    "Adobe Fonts / Typekit",
+    "Self-hosted / custom font files"
+  ],
+  "fontFamilies": [
+    "brown-pro",
+    "BrownLLWeb-Bold",
+    "BrownLLWeb-Regular",
+    "Times New Roman"
+  ],
+  "fontAssetUrls": [
+    "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Bold.woff?x83648",
+    "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Bold.woff2",
+    "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff?x83648",
+    "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff2"
+  ],
+  "pages": [
+    {
+      "pageUrl": "https://www.ozmanoma.com/",
+      "title": "Noma Luxury Apartments in Washington DC | OZMA",
+      "providers": [
+        "Adobe Fonts / Typekit",
+        "Self-hosted / custom font files"
+      ],
+      "computedFontFamilies": [
+        "BrownLLWeb-Regular",
+        "Times New Roman"
+      ],
+      "declaredFontFamilies": [
+        "brown-pro",
+        "BrownLLWeb-Bold",
+        "BrownLLWeb-Regular"
+      ],
+      "fontFaceFamilies": [
+        "brown-pro",
+        "BrownLLWeb-Bold",
+        "BrownLLWeb-Regular"
+      ],
+      "headFontReferences": [
+        {
+          "tag": "link",
+          "rel": "stylesheet",
+          "href": "https://use.typekit.net/mdw2rte.css",
+          "src": null
+        }
+      ],
+      "stylesheetUrls": [
+        "https://use.typekit.net/mdw2rte.css",
+        "https://www.ozmanoma.com/wp-content/cache/minify/49dde.css?x83648"
+      ],
+      "cssImportUrls": [
+        "https://p.typekit.net/p.css?s=1&k=mdw2rte&ht=tk&f=49850.49851.49852.49853.49861.49862&a=1035775&app=typekit&e=css"
+      ],
+      "fontAssetUrls": [
+        "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Bold.woff?x83648",
+        "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Bold.woff2",
+        "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff?x83648",
+        "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff2"
+      ],
+      "requestedFontUrls": [
+        "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff2"
+      ],
+      "fontFaceRules": [
+        {
+          "family": "brown-pro",
+          "sources": [
+            "https://use.typekit.net/af/501ba1/00000000000000007735fa8a/30/a?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n3&v=3",
+            "https://use.typekit.net/af/501ba1/00000000000000007735fa8a/30/d?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n3&v=3",
+            "https://use.typekit.net/af/501ba1/00000000000000007735fa8a/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n3&v=3"
+          ],
+          "weight": "300",
+          "style": "normal",
+          "display": "swap"
+        },
+        {
+          "family": "brown-pro",
+          "sources": [
+            "https://use.typekit.net/af/f87253/00000000000000007735fa8c/30/a?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n6&v=3",
+            "https://use.typekit.net/af/f87253/00000000000000007735fa8c/30/d?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n6&v=3",
+            "https://use.typekit.net/af/f87253/00000000000000007735fa8c/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n6&v=3"
+          ],
+          "weight": "600",
+          "style": "normal",
+          "display": "swap"
+        },
+        {
+          "family": "brown-pro",
+          "sources": [
+            "https://use.typekit.net/af/b6d807/00000000000000007735fa8f/30/a?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i6&v=3",
+            "https://use.typekit.net/af/b6d807/00000000000000007735fa8f/30/d?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i6&v=3",
+            "https://use.typekit.net/af/b6d807/00000000000000007735fa8f/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i6&v=3"
+          ],
+          "weight": "600",
+          "style": "italic",
+          "display": "swap"
+        },
+        {
+          "family": "brown-pro",
+          "sources": [
+            "https://use.typekit.net/af/e2dedd/00000000000000007735fa90/30/a?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i3&v=3",
+            "https://use.typekit.net/af/e2dedd/00000000000000007735fa90/30/d?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i3&v=3",
+            "https://use.typekit.net/af/e2dedd/00000000000000007735fa90/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i3&v=3"
+          ],
+          "weight": "300",
+          "style": "italic",
+          "display": "swap"
+        },
+        {
+          "family": "brown-pro",
+          "sources": [
+            "https://use.typekit.net/af/442ee5/00000000000000007735fa83/30/a?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3",
+            "https://use.typekit.net/af/442ee5/00000000000000007735fa83/30/d?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3",
+            "https://use.typekit.net/af/442ee5/00000000000000007735fa83/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3"
+          ],
+          "weight": "400",
+          "style": "normal",
+          "display": "swap"
+        },
+        {
+          "family": "brown-pro",
+          "sources": [
+            "https://use.typekit.net/af/d0b9b1/00000000000000007735fa82/30/a?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i4&v=3",
+            "https://use.typekit.net/af/d0b9b1/00000000000000007735fa82/30/d?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i4&v=3",
+            "https://use.typekit.net/af/d0b9b1/00000000000000007735fa82/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i4&v=3"
+          ],
+          "weight": "400",
+          "style": "italic",
+          "display": "swap"
+        },
+        {
+          "family": "BrownLLWeb-Bold",
+          "sources": [
+            "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Bold.woff2"
+          ],
+          "weight": "600",
+          "style": "",
+          "display": ""
+        },
+        {
+          "family": "BrownLLWeb-Regular",
+          "sources": [
+            "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Bold.woff?x83648"
+          ],
+          "weight": "400",
+          "style": "",
+          "display": ""
+        },
+        {
+          "family": "BrownLLWeb-Regular",
+          "sources": [
+            "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff?x83648"
+          ],
+          "weight": "400",
+          "style": "",
+          "display": ""
+        },
+        {
+          "family": "BrownLLWeb-Regular",
+          "sources": [
+            "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff2"
+          ],
+          "weight": "400",
+          "style": "",
+          "display": ""
+        }
+      ],
+      "errors": [
+        "Could not inspect stylesheet https://use.typekit.net/mdw2rte.css: SecurityError: Failed to read the 'cssRules' property from 'CSSStyleSheet': Cannot access rules"
+      ]
+    }
+  ]
+}

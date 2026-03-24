@@ -1,0 +1,194 @@
+{
+  "website": "https://www.citymarketato.com",
+  "name": "city market at o",
+  "sitemapSource": "https://www.citymarketato.com/sitemap.xml",
+  "pageSitemapUrl": "https://www.citymarketato.com/page-sitemap.xml",
+  "pageCount": 11,
+  "auditedPageCount": 1,
+  "providers": [
+    "Google Fonts",
+    "Self-hosted / custom font files"
+  ],
+  "fontFamilies": [
+    "Apple SD Gothic Neo",
+    "Arial",
+    "CircularXXSub-Book",
+    "Helvetica",
+    "Hind",
+    "Hiragino Sans GB",
+    "IBM Plex Serif",
+    "Microsoft YaHei",
+    "MS Gothic",
+    "NanumBarunGothic",
+    "pondrelight",
+    "san-serif",
+    "STXihei",
+    "Times New Roman",
+    "WenQuanYi Micro Hei"
+  ],
+  "fontAssetUrls": [
+    "https://fonts.gstatic.com/s/ibmplexserif/v20/jizBREVNn1dOx-zrZ2X3pZvkTiUa2zI.ttf",
+    "https://fonts.gstatic.com/s/ibmplexserif/v20/jizBREVNn1dOx-zrZ2X3pZvkTiUa6zUTjg.woff2",
+    "https://fonts.gstatic.com/s/ibmplexserif/v20/jizDREVNn1dOx-zrZ2X3pZvkThUY.ttf",
+    "https://fonts.gstatic.com/s/ibmplexserif/v20/jizDREVNn1dOx-zrZ2X3pZvkTiUf2zc.woff2",
+    "https://www.citymarketato.com/wp-content/themes/city-market/fonts/CircularXXSub-Book.woff",
+    "https://www.citymarketato.com/wp-content/themes/city-market/fonts/CircularXXSub-Book.woff2",
+    "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff",
+    "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff2"
+  ],
+  "pages": [
+    {
+      "pageUrl": "https://www.citymarketato.com/",
+      "title": "Home Page - City Market at O",
+      "providers": [
+        "Google Fonts",
+        "Self-hosted / custom font files"
+      ],
+      "computedFontFamilies": [
+        "Apple SD Gothic Neo",
+        "Arial",
+        "CircularXXSub-Book",
+        "Helvetica",
+        "Hind",
+        "Hiragino Sans GB",
+        "IBM Plex Serif",
+        "Microsoft YaHei",
+        "MS Gothic",
+        "NanumBarunGothic",
+        "pondrelight",
+        "san-serif",
+        "STXihei",
+        "Times New Roman",
+        "WenQuanYi Micro Hei"
+      ],
+      "declaredFontFamilies": [
+        "Apple SD Gothic Neo",
+        "Arial",
+        "CircularXXSub-Book",
+        "Helvetica",
+        "Hind",
+        "Hiragino Sans GB",
+        "IBM Plex Serif",
+        "Microsoft YaHei",
+        "MS Gothic",
+        "NanumBarunGothic",
+        "pondrelight",
+        "san-serif",
+        "STXihei",
+        "WenQuanYi Micro Hei"
+      ],
+      "fontFaceFamilies": [
+        "CircularXXSub-Book",
+        "IBM Plex Serif",
+        "pondrelight"
+      ],
+      "headFontReferences": [
+        {
+          "tag": "link",
+          "rel": "preconnect",
+          "href": "https://fonts.googleapis.com",
+          "src": null
+        },
+        {
+          "tag": "link",
+          "rel": "preconnect",
+          "href": "https://fonts.gstatic.com",
+          "src": null
+        },
+        {
+          "tag": "link",
+          "rel": "stylesheet",
+          "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital@0;1&display=swap",
+          "src": null
+        }
+      ],
+      "stylesheetUrls": [
+        "https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital@0;1&display=swap",
+        "https://www.citymarketato.com/wp-content/plugins/property-hours/frontend/css/ph-frontend-style.css?ver=1.0.0",
+        "https://www.citymarketato.com/wp-content/plugins/property-special/frontend/css/ps-frontend-style.css?ver=1.0.0",
+        "https://www.citymarketato.com/wp-content/themes/city-market/css/home.css"
+      ],
+      "cssImportUrls": [],
+      "fontAssetUrls": [
+        "https://fonts.gstatic.com/s/ibmplexserif/v20/jizBREVNn1dOx-zrZ2X3pZvkTiUa2zI.ttf",
+        "https://fonts.gstatic.com/s/ibmplexserif/v20/jizDREVNn1dOx-zrZ2X3pZvkThUY.ttf",
+        "https://www.citymarketato.com/wp-content/themes/city-market/fonts/CircularXXSub-Book.woff",
+        "https://www.citymarketato.com/wp-content/themes/city-market/fonts/CircularXXSub-Book.woff2",
+        "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff",
+        "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff2"
+      ],
+      "requestedFontUrls": [
+        "https://fonts.gstatic.com/s/ibmplexserif/v20/jizBREVNn1dOx-zrZ2X3pZvkTiUa6zUTjg.woff2",
+        "https://fonts.gstatic.com/s/ibmplexserif/v20/jizDREVNn1dOx-zrZ2X3pZvkTiUf2zc.woff2",
+        "https://www.citymarketato.com/wp-content/themes/city-market/fonts/CircularXXSub-Book.woff2",
+        "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff2"
+      ],
+      "fontFaceRules": [
+        {
+          "family": "CircularXXSub-Book",
+          "sources": [
+            "https://www.citymarketato.com/fonts/CircularXXSub-Book.woff",
+            "https://www.citymarketato.com/fonts/CircularXXSub-Book.woff2"
+          ],
+          "weight": "normal",
+          "style": "normal",
+          "display": "swap"
+        },
+        {
+          "family": "CircularXXSub-Book",
+          "sources": [
+            "https://www.citymarketato.com/wp-content/themes/city-market/fonts/CircularXXSub-Book.woff",
+            "https://www.citymarketato.com/wp-content/themes/city-market/fonts/CircularXXSub-Book.woff2"
+          ],
+          "weight": "normal",
+          "style": "normal",
+          "display": "swap"
+        },
+        {
+          "family": "IBM Plex Serif",
+          "sources": [
+            "https://fonts.gstatic.com/s/ibmplexserif/v20/jizBREVNn1dOx-zrZ2X3pZvkTiUa2zI.ttf"
+          ],
+          "weight": "400",
+          "style": "italic",
+          "display": "swap"
+        },
+        {
+          "family": "IBM Plex Serif",
+          "sources": [
+            "https://fonts.gstatic.com/s/ibmplexserif/v20/jizDREVNn1dOx-zrZ2X3pZvkThUY.ttf"
+          ],
+          "weight": "400",
+          "style": "normal",
+          "display": "swap"
+        },
+        {
+          "family": "pondrelight",
+          "sources": [
+            "https://www.citymarketato.com/fonts/pondre_light-webfont.woff",
+            "https://www.citymarketato.com/fonts/pondre_light-webfont.woff2"
+          ],
+          "weight": "normal",
+          "style": "normal",
+          "display": "swap"
+        },
+        {
+          "family": "pondrelight",
+          "sources": [
+            "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.svg#pondrelight",
+            "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff",
+            "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff2"
+          ],
+          "weight": "normal",
+          "style": "normal",
+          "display": "swap"
+        }
+      ],
+      "errors": [
+        "Could not fetch stylesheet: https://www.citymarketato.com/wp-content/plugins/property-hours/frontend/css/ph-frontend-style.css?ver=1.0.0",
+        "Could not fetch stylesheet: https://www.citymarketato.com/wp-content/plugins/property-special/frontend/css/ps-frontend-style.css?ver=1.0.0",
+        "Could not inspect stylesheet https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital@0;1&display=swap: SecurityError: Failed to read the 'cssRules' property from 'CSSStyleSheet': Cannot access rules"
+      ]
+    }
+  ]
+}
