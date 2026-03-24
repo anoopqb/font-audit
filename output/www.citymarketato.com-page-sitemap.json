@@ -1,0 +1,19 @@
+{
+  "website": "https://www.citymarketato.com",
+  "sitemapSource": "https://www.citymarketato.com/sitemap.xml",
+  "pageSitemapUrl": "https://www.citymarketato.com/page-sitemap.xml",
+  "urlCount": 11,
+  "urls": [
+    "https://www.citymarketato.com/",
+    "https://www.citymarketato.com/virtual-tour/",
+    "https://www.citymarketato.com/sightmap/",
+    "https://www.citymarketato.com/story/",
+    "https://www.citymarketato.com/living/",
+    "https://www.citymarketato.com/thank-you/",
+    "https://www.citymarketato.com/floor-plans/",
+    "https://www.citymarketato.com/gallery/",
+    "https://www.citymarketato.com/neighborhood/",
+    "https://www.citymarketato.com/contact/",
+    "https://www.citymarketato.com/amenities-services/"
+  ]
+}
