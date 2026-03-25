@@ -3,6 +3,8 @@ import fsPromises from 'node:fs/promises';
 import path from 'node:path';
 import { test } from '@playwright/test';
 import * as csv from 'csv-parse/sync';
+import { getPublicLLMConfig, loadLLMConfig, type LLMConfig } from '../src/llm-config';
+import { enrichSiteAuditWithLLM, type LLMRunResult } from '../src/llm-postprocessor';
 
 interface Website {
   url: string;
@@ -51,6 +53,7 @@ interface SiteAuditResult {
   fontFamilies: string[];
   fontAssetUrls: string[];
   outputFile: string;
+  llm: LLMRunResult;
 }
 
 const FONT_PROVIDER_PATTERNS: Array<{ name: string; pattern: RegExp }> = [
@@ -84,12 +87,15 @@ const IGNORED_FONT_FAMILY_VALUES = new Set([
 
 test.describe('Batch Font Audit', () => {
   let websites: Website[] = [];
+  let llmConfig: LLMConfig;
   const csvFile = process.env.CSV_FILE || 'websites.csv';
   const batchSize = parseInt(process.env.BATCH_SIZE || '2', 10);
   const maxPages = parseInt(process.env.MAX_PAGES || '0', 10);
   const batchOutputFile = process.env.BATCH_OUTPUT_FILE || path.join('output', 'font-audit-summary.json');
 
   test.beforeAll(() => {
+    llmConfig = loadLLMConfig();
+
     if (!fs.existsSync(csvFile)) {
       throw new Error(`CSV file not found: ${csvFile}`);
     }
@@ -113,6 +119,7 @@ test.describe('Batch Font Audit', () => {
     if (maxPages > 0) {
       console.log(`📄 Limiting to ${maxPages} pages per website`);
     }
+    console.log(`🤖 LLM enrichment: ${llmConfig.enabled ? `enabled (${llmConfig.provider}:${llmConfig.model})` : 'disabled'}`);
     console.log('');
   });
 
@@ -133,7 +140,7 @@ test.describe('Batch Font Audit', () => {
 
       for (const website of batch) {
         try {
-          const result = await auditWebsiteFonts(page, context, website, maxPages);
+          const result = await auditWebsiteFonts(page, context, website, maxPages, llmConfig);
           successes.push(result);
           console.log(`✅ ${result.name}: ${result.auditedPageCount}/${result.pageCount} pages audited, report saved to ${result.outputFile}`);
         } catch (error) {
@@ -149,7 +156,7 @@ test.describe('Batch Font Audit', () => {
 
       if (batchIndex < totalBatches - 1) {
         console.log('\n⏳ Waiting before next batch...\n');
-        await page.waitForTimeout(2000);
+        await new Promise((resolve) => setTimeout(resolve, 2000));
       }
     }
 
@@ -158,6 +165,7 @@ test.describe('Batch Font Audit', () => {
       totalWebsites: websites.length,
       batchSize,
       maxPages,
+      llm: getPublicLLMConfig(llmConfig),
       successfulWebsites: successes.length,
       failedWebsites: failures.length,
       results: successes,
@@ -168,7 +176,13 @@ test.describe('Batch Font Audit', () => {
   });
 });
 
-async function auditWebsiteFonts(page: any, context: any, website: Website, maxPages: number): Promise<SiteAuditResult> {
+async function auditWebsiteFonts(
+  page: any,
+  context: any,
+  website: Website,
+  maxPages: number,
+  llmConfig: LLMConfig
+): Promise<SiteAuditResult> {
   const baseUrl = stripTrailingSlash(website.url);
   const name = website.name || website.url;
   const outputFile = buildSiteOutputFilePath(baseUrl);
@@ -214,6 +228,19 @@ async function auditWebsiteFonts(page: any, context: any, website: Website, maxP
   const siteFamilies = normalizeFontFamilyEntries(pageResults.flatMap((result) => result.computedFontFamilies.concat(result.declaredFontFamilies, result.fontFaceFamilies)));
   const siteFontAssets = uniqueSorted(pageResults.flatMap((result) => result.fontAssetUrls.concat(result.requestedFontUrls)));
 
+  const llm = await enrichSiteAuditWithLLM(llmConfig, {
+    website: baseUrl,
+    name,
+    sitemapSource: sitemapResult.url,
+    pageSitemapUrl,
+    pageCount: pageUrls.length,
+    auditedPageCount: pageResults.length,
+    providers: siteProviders,
+    fontFamilies: siteFamilies,
+    fontAssetUrls: siteFontAssets,
+    pages: pageResults,
+  });
+
   await writeJson(outputFile, {
     website: baseUrl,
     name,
@@ -224,6 +251,7 @@ async function auditWebsiteFonts(page: any, context: any, website: Website, maxP
     providers: siteProviders,
     fontFamilies: siteFamilies,
     fontAssetUrls: siteFontAssets,
+    llm,
     pages: pageResults,
   });
 
@@ -238,6 +266,7 @@ async function auditWebsiteFonts(page: any, context: any, website: Website, maxP
     fontFamilies: siteFamilies,
     fontAssetUrls: siteFontAssets,
     outputFile,
+    llm,
   };
 }
 
