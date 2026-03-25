@@ -36,6 +36,17 @@
     "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff",
     "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff2"
   ],
+  "llm": {
+    "enabled": true,
+    "provider": "ollama",
+    "model": "gemma3:4b-cloud",
+    "endpoint": "http://127.0.0.1:9",
+    "timeoutMs": 30000,
+    "status": "error",
+    "error": "fetch failed",
+    "analysis": null,
+    "rawResponse": null
+  },
   "pages": [
     {
       "pageUrl": "https://www.citymarketato.com/",

@@ -21,6 +21,17 @@
     "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff?x83648",
     "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff2"
   ],
+  "llm": {
+    "enabled": true,
+    "provider": "ollama",
+    "model": "gemma3:4b-cloud",
+    "endpoint": "http://127.0.0.1:9",
+    "timeoutMs": 30000,
+    "status": "error",
+    "error": "fetch failed",
+    "analysis": null,
+    "rawResponse": null
+  },
   "pages": [
     {
       "pageUrl": "https://www.ozmanoma.com/",

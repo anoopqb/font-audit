@@ -3,6 +3,13 @@
   "totalWebsites": 2,
   "batchSize": 1,
   "maxPages": 1,
+  "llm": {
+    "enabled": true,
+    "provider": "ollama",
+    "model": "gemma3:4b-cloud",
+    "endpoint": "http://127.0.0.1:9",
+    "timeoutMs": 30000
+  },
   "successfulWebsites": 2,
   "failedWebsites": 0,
   "results": [
@@ -29,7 +36,18 @@
         "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff?x83648",
         "https://www.ozmanoma.com/wp-content/themes/ozma/fonts/BrownLLWeb-Regular.woff2"
       ],
-      "outputFile": "output/www.ozmanoma.com-font-audit.json"
+      "outputFile": "output/www.ozmanoma.com-font-audit.json",
+      "llm": {
+        "enabled": true,
+        "provider": "ollama",
+        "model": "gemma3:4b-cloud",
+        "endpoint": "http://127.0.0.1:9",
+        "timeoutMs": 30000,
+        "status": "error",
+        "error": "fetch failed",
+        "analysis": null,
+        "rawResponse": null
+      }
     },
     {
       "website": "https://www.citymarketato.com",
@@ -69,7 +87,18 @@
         "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff",
         "https://www.citymarketato.com/wp-content/themes/city-market/fonts/pondre_light-webfont.woff2"
       ],
-      "outputFile": "output/www.citymarketato.com-font-audit.json"
+      "outputFile": "output/www.citymarketato.com-font-audit.json",
+      "llm": {
+        "enabled": true,
+        "provider": "ollama",
+        "model": "gemma3:4b-cloud",
+        "endpoint": "http://127.0.0.1:9",
+        "timeoutMs": 30000,
+        "status": "error",
+        "error": "fetch failed",
+        "analysis": null,
+        "rawResponse": null
+      }
     }
   ],
   "failures": []
