@@ -6,6 +6,7 @@ Playwright-based utilities for:
 - exporting page sitemap URLs to JSON
 - auditing font usage across pages listed in a website's page sitemap
 - optionally enriching the font audit with an Ollama-hosted LLM
+- browsing the JSON output in a report viewer app
 
 ## Requirements
 
@@ -27,6 +28,7 @@ Defined in [package.json](/var/www/html/font-check/package.json):
 - `pnpm run check-sitemap`
 - `pnpm run batch-check`
 - `pnpm run font-audit`
+- `pnpm run report-app`
 
 ## CSV Input
 
@@ -110,7 +112,6 @@ Common options:
 CSV_FILE=websites.csv BATCH_SIZE=2 pnpm run font-audit
 CSV_FILE=websites.csv BATCH_SIZE=1 MAX_PAGES=1 pnpm run font-audit
 CSV_FILE=websites.csv BATCH_OUTPUT_FILE=output/font-audit-summary.json pnpm run font-audit
-CSV_FILE=websites.csv HTML_OUTPUT_FILE=output/custom-font-audit-report.html pnpm run font-audit
 ```
 
 ### What the font audit checks
@@ -147,10 +148,6 @@ Batch summary:
 
 - `output/font-audit-summary.json`
 
-HTML report:
-
-- `output/font-audit-report.html`
-
 Each per-site JSON contains:
 
 - website metadata
@@ -163,13 +160,42 @@ Each per-site JSON contains:
 - optional `llm` enrichment block
 - page-level findings
 
-The batch run also creates an HTML report rendered from the generated JSON outputs. The HTML report includes:
+The batch run does not need to generate HTML anymore. The JSON outputs are consumed by the report viewer app.
 
-- batch-level run metadata
-- success and failure summary
-- one section per website
-- per-page font details
-- LLM status and analysis when available
+## Report Viewer App
+
+The project includes a small web app that reads the JSON audit output directly.
+
+Start it with:
+
+```bash
+pnpm run report-app
+```
+
+Default URL:
+
+```bash
+http://127.0.0.1:4173
+```
+
+Optional port override:
+
+```bash
+REPORT_PORT=4300 pnpm run report-app
+```
+
+What the app provides:
+
+- a searchable table of audited websites
+- provider, family, and page-count summary in the list view
+- click-through detail pages for each website
+- page-level audit evidence including assets, imports, errors, and `@font-face` rules
+- LLM result display when enrichment is enabled
+
+The app fetches:
+
+- `output/font-audit-summary.json`
+- each per-site `output/<hostname>-font-audit.json`
 
 ## Optional Ollama LLM Enrichment
 
@@ -193,7 +219,6 @@ Supported environment variables:
 - `LLM_ENDPOINT`
 - `LLM_TIMEOUT_MS`
 - `LLM_TIMEOUT`
-- `HTML_OUTPUT_FILE`
 
 Defaults from [src/llm-config.ts](/var/www/html/font-check/src/llm-config.ts):
 

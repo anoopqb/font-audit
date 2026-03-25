@@ -3,7 +3,6 @@ import fsPromises from 'node:fs/promises';
 import path from 'node:path';
 import { test } from '@playwright/test';
 import * as csv from 'csv-parse/sync';
-import { renderFontAuditHtmlReport } from '../src/html-report';
 import { getPublicLLMConfig, loadLLMConfig, type LLMConfig } from '../src/llm-config';
 import { enrichSiteAuditWithLLM, type LLMRunResult } from '../src/llm-postprocessor';
 
@@ -113,7 +112,6 @@ test.describe('Batch Font Audit', () => {
   const batchSize = parseInt(process.env.BATCH_SIZE || '2', 10);
   const maxPages = parseInt(process.env.MAX_PAGES || '0', 10);
   const batchOutputFile = process.env.BATCH_OUTPUT_FILE || path.join('output', 'font-audit-summary.json');
-  const htmlOutputFile = process.env.HTML_OUTPUT_FILE || path.join('output', 'font-audit-report.html');
 
   test.beforeAll(() => {
     llmConfig = loadLLMConfig();
@@ -199,10 +197,9 @@ test.describe('Batch Font Audit', () => {
     };
 
     await writeJson(batchOutputFile, batchSummary);
-    await writeHtmlReport(batchOutputFile, htmlOutputFile);
 
     console.log(`\n📝 Batch summary saved to ${batchOutputFile}`);
-    console.log(`🌐 HTML report saved to ${htmlOutputFile}`);
+    console.log('🌐 Open the report viewer app to browse the JSON audit output');
   });
 });
 
@@ -778,17 +775,4 @@ function buildSiteOutputFilePath(baseUrl: string): string {
 async function writeJson(outputFile: string, payload: unknown): Promise<void> {
   await fsPromises.mkdir(path.dirname(outputFile), { recursive: true });
   await fsPromises.writeFile(outputFile, JSON.stringify(payload, null, 2));
-}
-
-async function writeHtmlReport(batchSummaryFile: string, htmlOutputFile: string): Promise<void> {
-  const batchSummary = JSON.parse(await fsPromises.readFile(batchSummaryFile, 'utf-8')) as {
-    results: Array<{ outputFile: string }>;
-  } & Record<string, unknown>;
-  const siteReports = await Promise.all(
-    batchSummary.results.map(async (result) => JSON.parse(await fsPromises.readFile(result.outputFile, 'utf-8')))
-  );
-  const html = renderFontAuditHtmlReport(batchSummary as never, siteReports as never);
-
-  await fsPromises.mkdir(path.dirname(htmlOutputFile), { recursive: true });
-  await fsPromises.writeFile(htmlOutputFile, html);
 }

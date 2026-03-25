@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Font Audit Viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <h1>Font Audit Viewer</h1>
+      </div>
+      <div class="hero-panel" id="summaryCards"></div>
+    </header>
+
+    <main id="app" class="layout">
+      <section id="listView" class="panel panel--list">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Websites</p>
+            <h2>Audit Inventory</h2>
+          </div>
+          <div class="toolbar">
+            <input id="searchInput" class="search-input" type="search" placeholder="Search by name, provider, family, or status" />
+            <button id="refreshButton" class="ghost-button" type="button">Refresh Data</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="site-table">
+            <thead>
+              <tr>
+                <th>Website</th>
+                <th>Providers</th>
+                <th>Families</th>
+                <th>Pages</th>
+                <th>LLM</th>
+              </tr>
+            </thead>
+            <tbody id="siteTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="detailView" class="panel panel--detail hidden">
+        <div class="panel-header panel-header--detail">
+          <div>
+            <button id="backButton" class="ghost-button" type="button">Back to list</button>
+            <p class="eyebrow">Website Detail</p>
+            <h2 id="detailTitle">Select a website</h2>
+            <p id="detailSubtitle" class="hero-copy"></p>
+          </div>
+          <div id="detailMeta" class="detail-meta"></div>
+        </div>
+
+        <div id="detailContent" class="detail-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <template id="emptyStateTemplate">
+    <div class="empty-state">
+      <h3>No matching websites</h3>
+      <p>Adjust the search terms or refresh the data after running a new audit.</p>
+    </div>
+  </template>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
