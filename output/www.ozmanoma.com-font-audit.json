@@ -25,12 +25,36 @@
     "enabled": true,
     "provider": "ollama",
     "model": "gemma3:4b-cloud",
-    "endpoint": "http://127.0.0.1:9",
+    "endpoint": "http://127.0.0.1:11434",
     "timeoutMs": 30000,
-    "status": "error",
-    "error": "fetch failed",
-    "analysis": null,
-    "rawResponse": null
+    "status": "success",
+    "error": null,
+    "analysis": {
+      "summary": "The website utilizes a mixed font strategy, combining Adobe Fonts (Typekit) with self-hosted custom font files.  There's a discrepancy between declared and computed font families, and a potential issue with Typekit integration leading to a security error.  Consistency across the single audited page is present, but further analysis across the entire site is recommended.",
+      "normalizedFamilies": [
+        "BrownLLWeb-Bold",
+        "BrownLLWeb-Regular",
+        "Times New Roman"
+      ],
+      "providerAssessment": [
+        "Adobe Fonts / Typekit is used, but the integration appears problematic due to the reported security error.  The error suggests issues with loading the Typekit stylesheet, potentially impacting the rendering of fonts linked through Typekit.",
+        "Self-hosted custom font files are also used, indicating a potential redundancy and increased maintenance overhead compared to relying solely on a cloud-based solution like Adobe Fonts."
+      ],
+      "risks": [
+        "Typekit integration failure: The security error could lead to inconsistent font rendering or a complete inability to display certain fonts on some users’ browsers. This negatively impacts user experience.",
+        "Font availability issues: Self-hosting requires diligent management of font files and updates.  Outdated or corrupted font files could cause rendering problems.",
+        "Performance: Multiple font sources (Typekit and self-hosted) could introduce latency in font loading, impacting page load times.",
+        "Licensing: Using both Adobe Fonts and self-hosted fonts requires careful tracking of licensing terms to avoid violations."
+      ],
+      "recommendations": [
+        "Investigate and resolve the Typekit security error.  Contact Adobe Fonts support for assistance.",
+        "Evaluate whether all fonts could be migrated to Adobe Fonts to simplify font management and reduce maintenance overhead.",
+        "Implement a robust font caching strategy to improve performance.",
+        "Document font usage, licensing terms, and version control procedures for self-hosted fonts.",
+        "Conduct a comprehensive font audit across all pages to identify and address any inconsistencies or potential issues."
+      ]
+    },
+    "rawResponse": "```json\n{\n  \"summary\": \"The website utilizes a mixed font strategy, combining Adobe Fonts (Typekit) with self-hosted custom font files.  There's a discrepancy between declared and computed font families, and a potential issue with Typekit integration leading to a security error.  Consistency across the single audited page is present, but further analysis across the entire site is recommended.\",\n  \"normalizedFamilies\": [\n    \"BrownLLWeb-Bold\",\n    \"BrownLLWeb-Regular\",\n    \"Times New Roman\"\n  ],\n  \"providerAssessment\": [\n    \"Adobe Fonts / Typekit is used, but the integration appears problematic due to the reported security error.  The error suggests issues with loading the Typekit stylesheet, potentially impacting the rendering of fonts linked through Typekit.\",\n    \"Self-hosted custom font files are also used, indicating a potential redundancy and increased maintenance overhead compared to relying solely on a cloud-based solution like Adobe Fonts.\"\n  ],\n  \"risks\": [\n    \"Typekit integration failure: The security error could lead to inconsistent font rendering or a complete inability to display certain fonts on some users’ browsers. This negatively impacts user experience.\",\n    \"Font availability issues: Self-hosting requires diligent management of font files and updates.  Outdated or corrupted font files could cause rendering problems.\",\n    \"Performance: Multiple font sources (Typekit and self-hosted) could introduce latency in font loading, impacting page load times.\",\n    \"Licensing: Using both Adobe Fonts and self-hosted fonts requires careful tracking of licensing terms to avoid violations.\"\n  ],\n  \"recommendations\": [\n    \"Investigate and resolve the Typekit security error.  Contact Adobe Fonts support for assistance.\",\n    \"Evaluate whether all fonts could be migrated to Adobe Fonts to simplify font management and reduce maintenance overhead.\",\n    \"Implement a robust font caching strategy to improve performance.\",\n    \"Document font usage, licensing terms, and version control procedures for self-hosted fonts.\",\n    \"Conduct a comprehensive font audit across all pages to identify and address any inconsistencies or potential issues.\"\n  ]\n}\n```"
   },
   "pages": [
     {

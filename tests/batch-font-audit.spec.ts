@@ -7,6 +7,15 @@ import { renderFontAuditHtmlReport } from '../src/html-report';
 import { getPublicLLMConfig, loadLLMConfig, type LLMConfig } from '../src/llm-config';
 import { enrichSiteAuditWithLLM, type LLMRunResult } from '../src/llm-postprocessor';
 
+interface CsvRecord {
+  url?: string;
+  URL?: string;
+  website?: string;
+  domain?: string;
+  name?: string;
+  Name?: string;
+}
+
 interface Website {
   url: string;
   name?: string;
@@ -40,6 +49,17 @@ interface PageAuditResult {
   fontAssetUrls: string[];
   requestedFontUrls: string[];
   fontFaceRules: FontFaceRecord[];
+  errors: string[];
+}
+
+interface BrowserPageAuditData {
+  title: string;
+  headFontReferences: FontHeadReference[];
+  stylesheetUrls: string[];
+  computedFontFamilies: string[];
+  declaredFontFamilies: string[];
+  fontFaceRules: FontFaceRecord[];
+  cssImportUrls: string[];
   errors: string[];
 }
 
@@ -107,14 +127,18 @@ test.describe('Batch Font Audit', () => {
       columns: true,
       skip_empty_lines: true,
       trim: true,
-    });
+    }) as CsvRecord[];
 
-    websites = records
-      .map((record: Record<string, string>) => ({
-        url: record.url || record.URL || record.website || record.domain,
-        name: record.name || record.Name || record.url || record.URL || record.website || record.domain,
-      }))
-      .filter((website: Website) => Boolean(website.url));
+    websites = records.reduce<Website[]>((accumulator, record) => {
+      const url = record.url || record.URL || record.website || record.domain;
+      const name = record.name || record.Name || record.url || record.URL || record.website || record.domain;
+
+      if (url) {
+        accumulator.push({ url, name });
+      }
+
+      return accumulator;
+    }, []);
 
     console.log(`\n📊 Loaded ${websites.length} websites from ${csvFile}`);
     console.log(`📦 Processing in batches of ${batchSize}`);
@@ -302,7 +326,7 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
     await page.goto(pageUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
 
-    const pageData = await page.evaluate(() => {
+    const pageData: BrowserPageAuditData = await page.evaluate(() => {
       const ignoredFontValues = new Set([
         'inherit',
         'initial',

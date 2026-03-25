@@ -46,7 +46,7 @@ export async function generateWithOllama(
       signal: abortController.signal,
     });
 
-    if (!response.ok()) {
+    if (!response.ok) {
       const responseText = await response.text().catch(() => '');
       return {
         response: null,
