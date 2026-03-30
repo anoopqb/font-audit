@@ -42,6 +42,7 @@ interface PageAuditResult {
   computedFontFamilies: string[];
   declaredFontFamilies: string[];
   fontFaceFamilies: string[];
+  systemFonts: string[];
   headFontReferences: FontHeadReference[];
   stylesheetUrls: string[];
   cssImportUrls: string[];
@@ -62,6 +63,15 @@ interface BrowserPageAuditData {
   errors: string[];
 }
 
+interface CssAnalysisResult {
+  importUrls: string[];
+  declaredFontFamilies: string[];
+  computedFontFamilies: string[];
+  fontAssetUrls: string[];
+  fontFaceRules: FontFaceRecord[];
+  errors: string[];
+}
+
 interface SiteAuditResult {
   website: string;
   name: string;
@@ -71,6 +81,7 @@ interface SiteAuditResult {
   auditedPageCount: number;
   providers: string[];
   fontFamilies: string[];
+  systemFonts: string[];
   fontAssetUrls: string[];
   outputFile: string;
   llm: LLMRunResult;
@@ -89,6 +100,7 @@ const FONT_CSS_URL_PATTERN = /url\(([^)]+)\)/gi;
 const CSS_IMPORT_PATTERN = /@import\s+(?:url\()?['"]?([^'"\)\s;]+)['"]?\)?/gi;
 const FONT_FACE_BLOCK_PATTERN = /@font-face\s*{[\s\S]*?}/gi;
 const IGNORED_FONT_FAMILY_VALUES = new Set([
+  // CSS generic keywords and system values
   'inherit',
   'initial',
   'unset',
@@ -96,13 +108,32 @@ const IGNORED_FONT_FAMILY_VALUES = new Set([
   'serif',
   'sans-serif',
   'monospace',
+  'cursive',
+  'fantasy',
   'system-ui',
   'ui-sans-serif',
   'ui-serif',
   'ui-monospace',
+  'ui-rounded',
   'emoji',
   'math',
   'fangsong',
+  // Browser system keywords
+  '-apple-system',
+  '-apple-system-body',
+  '-apple-system-headline',
+  'blinkmacSystemfont',
+  'blinkmac system font',
+  // Other generic
+  'default',
+  'auto',
+  'arial',
+  'Helvetica',
+  'Arial',
+  'Arial, sans-serif',
+  'Arial, Helvetica, sans-serif',
+  'Arial, Helvetica, sans-serif',
+  '
 ]);
 
 test.describe('Batch Font Audit', () => {
@@ -198,7 +229,12 @@ test.describe('Batch Font Audit', () => {
 
     await writeJson(batchOutputFile, batchSummary);
 
+    // Generate consolidated CSV export
+    const csvOutputFile = path.join('output', 'font-audit-consolidated.csv');
+    await generateConsolidatedCSV(successes, csvOutputFile);
+
     console.log(`\n📝 Batch summary saved to ${batchOutputFile}`);
+    console.log(`📊 Consolidated CSV exported to ${csvOutputFile}`);
     console.log('🌐 Open the report viewer app to browse the JSON audit output');
   });
 });
@@ -239,7 +275,8 @@ async function auditWebsiteFonts(
   } else if (isPageSitemapUrl(sitemapResult.url)) {
     pageSitemapUrl = sitemapResult.url;
   } else {
-    throw new Error('Fetched sitemap is not an index and is not page-sitemap.xml');
+    // Accept flat sitemap.xml (e.g., Next.js sites)
+    pageSitemapUrl = sitemapResult.url;
   }
 
   const pageUrls = extractUrlsFromSitemap(pageSitemapContent);
@@ -253,6 +290,7 @@ async function auditWebsiteFonts(
 
   const siteProviders = uniqueSorted(pageResults.flatMap((result) => result.providers));
   const siteFamilies = normalizeFontFamilyEntries(pageResults.flatMap((result) => result.computedFontFamilies.concat(result.declaredFontFamilies, result.fontFaceFamilies)));
+  const siteSystemFonts = uniqueSorted(pageResults.flatMap((result) => result.systemFonts));
   const siteFontAssets = uniqueSorted(pageResults.flatMap((result) => result.fontAssetUrls.concat(result.requestedFontUrls)));
 
   const llm = await enrichSiteAuditWithLLM(llmConfig, {
@@ -277,6 +315,7 @@ async function auditWebsiteFonts(
     auditedPageCount: pageResults.length,
     providers: siteProviders,
     fontFamilies: siteFamilies,
+    systemFonts: siteSystemFonts,
     fontAssetUrls: siteFontAssets,
     llm,
     pages: pageResults,
@@ -291,6 +330,7 @@ async function auditWebsiteFonts(
     auditedPageCount: pageResults.length,
     providers: siteProviders,
     fontFamilies: siteFamilies,
+    systemFonts: siteSystemFonts,
     fontAssetUrls: siteFontAssets,
     outputFile,
     llm,
@@ -340,19 +380,9 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
         'math',
         'fangsong',
       ]);
-      const normalizeFamilies = (values: Array<string | null | undefined>): string[] =>
-        Array.from(
-          new Set(
-            values
-              .filter((value): value is string => Boolean(value))
-              .flatMap((value) =>
-                value
-                  .split(',')
-                  .map((part) => part.replace(/['"]/g, '').replace(/!important/gi, '').trim())
-                  .filter((part) => part && !ignoredFontValues.has(part.toLowerCase()))
-              )
-          )
-        ).sort();
+      // Keep font-family declarations intact (don't split by comma yet)
+      const keepIntact = (values: Array<string | null | undefined>): string[] =>
+        Array.from(new Set(values.filter((value): value is string => Boolean(value)).map((value) => value.trim()).filter(Boolean)));
       const unique = (values: Array<string | null | undefined>): string[] =>
         Array.from(new Set(values.filter((value): value is string => Boolean(value)).map((value) => value.trim()).filter(Boolean))).sort();
 
@@ -370,7 +400,7 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
         .map((link) => (link as HTMLLinkElement).href)
         .filter(Boolean);
 
-      const computedFontFamilies = normalizeFamilies(
+      const computedFontFamilies = keepIntact(
         Array.from(document.querySelectorAll('*')).map((element) => getComputedStyle(element).fontFamily)
       );
 
@@ -414,7 +444,7 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
 
             const fontFamilyMatches = Array.from(cssText.matchAll(/font-family\s*:\s*([^;}{]+)/gi)).map((match) => match[1]);
             for (const match of fontFamilyMatches) {
-              declaredFontFamilies.push(...normalizeFamilies([match]));
+              declaredFontFamilies.push(match.trim());
             }
           }
         } catch (error) {
@@ -427,7 +457,7 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
         headFontReferences,
         stylesheetUrls: unique(stylesheetUrls),
         computedFontFamilies,
-        declaredFontFamilies: normalizeFamilies(declaredFontFamilies),
+        declaredFontFamilies: unique(declaredFontFamilies),
         fontFaceRules,
         cssImportUrls: unique(cssImportUrls),
         errors,
@@ -445,17 +475,26 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
         ...requestedFontUrls,
       ])
     );
-    const fontFaceFamilies = normalizeFontFamilyEntries(pageData.fontFaceRules.map((rule) => rule.family).concat(cssAnalysis.fontFaceRules.map((rule) => rule.family)));
-    const declaredFontFamilies = normalizeFontFamilyEntries(pageData.declaredFontFamilies.concat(cssAnalysis.declaredFontFamilies));
+    
+    const allComputedFamilies = pageData.computedFontFamilies.concat(cssAnalysis.computedFontFamilies);
+    const allDeclaredFamilies = pageData.declaredFontFamilies.concat(cssAnalysis.declaredFontFamilies);
+    const allFontFaceFamilies = pageData.fontFaceRules.map((rule) => rule.family).concat(cssAnalysis.fontFaceRules.map((rule) => rule.family));
+    
+    const { customFonts: computedCustom, systemFonts: computedSystem } = separateSystemFonts(allComputedFamilies);
+    const { customFonts: declaredCustom, systemFonts: declaredSystem } = separateSystemFonts(allDeclaredFamilies);
+    const { customFonts: fontFaceCustom, systemFonts: fontFaceSystem } = separateSystemFonts(allFontFaceFamilies);
+    
+    const allSystemFonts = uniqueSorted([...computedSystem, ...declaredSystem, ...fontFaceSystem]);
     const fontAssetUrls = uniqueSorted(cssAnalysis.fontAssetUrls);
 
     return {
       pageUrl,
       title: pageData.title,
       providers,
-      computedFontFamilies: normalizeFontFamilyEntries(pageData.computedFontFamilies),
-      declaredFontFamilies,
-      fontFaceFamilies,
+      computedFontFamilies: computedCustom,
+      declaredFontFamilies: declaredCustom,
+      fontFaceFamilies: fontFaceCustom,
+      systemFonts: allSystemFonts,
       headFontReferences: pageData.headFontReferences,
       stylesheetUrls: uniqueSorted(pageData.stylesheetUrls),
       cssImportUrls: uniqueSorted(pageData.cssImportUrls.concat(cssAnalysis.importUrls)),
@@ -472,6 +511,7 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
       computedFontFamilies: [],
       declaredFontFamilies: [],
       fontFaceFamilies: [],
+      systemFonts: [],
       headFontReferences: [],
       stylesheetUrls: [],
       cssImportUrls: [],
@@ -486,16 +526,11 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
   }
 }
 
-async function analyzeCssResources(context: any, pageUrl: string, cssUrls: string[]): Promise<{
-  importUrls: string[];
-  declaredFontFamilies: string[];
-  fontAssetUrls: string[];
-  fontFaceRules: FontFaceRecord[];
-  errors: string[];
-}> {
+async function analyzeCssResources(context: any, pageUrl: string, cssUrls: string[]): Promise<CssAnalysisResult> {
   const visited = new Set<string>();
   const importUrls = new Set<string>();
   const declaredFontFamilies = new Set<string>();
+  const computedFontFamilies = new Set<string>();
   const fontAssetUrls = new Set<string>();
   const fontFaceRules: FontFaceRecord[] = [];
   const errors: string[] = [];
@@ -543,6 +578,7 @@ async function analyzeCssResources(context: any, pageUrl: string, cssUrls: strin
   return {
     importUrls: uniqueSorted(Array.from(importUrls)),
     declaredFontFamilies: uniqueSorted(Array.from(declaredFontFamilies)),
+    computedFontFamilies: uniqueSorted(Array.from(computedFontFamilies)),
     fontAssetUrls: uniqueSorted(Array.from(fontAssetUrls)),
     fontFaceRules: uniqueFontFaceRules(fontFaceRules),
     errors: uniqueSorted(errors),
@@ -643,10 +679,12 @@ function extractDeclaredFontFamilies(cssText: string): string[] {
   const matches = Array.from(cssText.matchAll(/font-family\s*:\s*([^;}{]+)/gi));
   const families: string[] = [];
   for (const match of matches) {
-    const value = match[1];
-    families.push(...normalizeFontFamilyEntries([value]));
+    const value = match[1].trim();
+    if (value) {
+      families.push(value);
+    }
   }
-  return normalizeFontFamilyEntries(families);
+  return uniqueSorted(families);
 }
 
 function extractFontFaceRules(cssText: string, baseUrl: string): FontFaceRecord[] {
@@ -719,6 +757,41 @@ function normalizeFontFamilyEntries(values: string[]): string[] {
   );
 }
 
+function separateSystemFonts(values: string[]): { customFonts: string[]; systemFonts: string[] } {
+  const customFonts: string[] = [];
+  const systemFonts: string[] = [];
+  
+  for (const value of values) {
+    if (!value) continue;
+    
+    // Split by comma to get font stack
+    const fontStack = value.split(',').map((part) => cleanCssValue(part)).filter(Boolean);
+    
+    if (fontStack.length === 0) continue;
+    
+    // First font in the stack is the primary/custom font
+    const primaryFont = fontStack[0];
+    if (!IGNORED_FONT_FAMILY_VALUES.has(primaryFont.toLowerCase())) {
+      customFonts.push(primaryFont);
+    } else {
+      systemFonts.push(primaryFont);
+    }
+    
+    // All subsequent fonts are fallbacks
+    for (let i = 1; i < fontStack.length; i++) {
+      const fallbackFont = fontStack[i];
+      if (fallbackFont) {
+        systemFonts.push(fallbackFont);
+      }
+    }
+  }
+  
+  return {
+    customFonts: uniqueSorted(customFonts),
+    systemFonts: uniqueSorted(systemFonts)
+  };
+}
+
 function detectProvidersFromValues(values: string[]): string[] {
   const providers = new Set<string>();
 
@@ -775,4 +848,88 @@ function buildSiteOutputFilePath(baseUrl: string): string {
 async function writeJson(outputFile: string, payload: unknown): Promise<void> {
   await fsPromises.mkdir(path.dirname(outputFile), { recursive: true });
   await fsPromises.writeFile(outputFile, JSON.stringify(payload, null, 2));
+}
+
+async function generateConsolidatedCSV(results: SiteAuditResult[], outputFile: string): Promise<void> {
+  const rows: string[] = [];
+  
+  // CSV Header
+  rows.push('Project Name,Project URL,Custom Font Families,Font Assets,Typekit URL,Google Font URL');
+  
+  // CSV Data Rows
+  for (const result of results) {
+    const projectName = escapeCsvValue(result.name);
+    const projectUrl = escapeCsvValue(result.website);
+    const customFonts = escapeCsvValue(result.fontFamilies.join('; '));
+    const fontAssets = escapeCsvValue(result.fontAssetUrls.join('; '));
+    
+    // Extract provider-specific URLs
+    const typekitUrl = extractTypekitUrl(result);
+    const googleFontUrl = extractGoogleFontUrl(result);
+    
+    rows.push(`${projectName},${projectUrl},${customFonts},${fontAssets},${typekitUrl},${googleFontUrl}`);
+  }
+  
+  const csvContent = rows.join('\n');
+  await fsPromises.mkdir(path.dirname(outputFile), { recursive: true });
+  await fsPromises.writeFile(outputFile, csvContent, 'utf-8');
+}
+
+function escapeCsvValue(value: string): string {
+  if (!value) return '""';
+  // Escape double quotes by doubling them and wrap in quotes if contains comma, quote, or newline
+  if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+function extractTypekitUrl(result: SiteAuditResult): string {
+  // Check if Typekit/Adobe Fonts is in providers
+  if (!result.providers.some(p => p.includes('Typekit') || p.includes('Adobe Fonts'))) {
+    return '';
+  }
+  
+  // Look for Typekit URL in font assets
+  const typekitAsset = result.fontAssetUrls.find(url => url.includes('typekit.net') || url.includes('use.typekit.net'));
+  if (typekitAsset) {
+    // Extract kit ID from URL like: https://use.typekit.net/abc1234.css
+    const match = typekitAsset.match(/use\.typekit\.net\/([^.\/]+)/);
+    if (match) {
+      return escapeCsvValue(`https://use.typekit.net/${match[1]}.css`);
+    }
+    return escapeCsvValue(typekitAsset);
+  }
+  
+  return escapeCsvValue('Adobe Fonts detected (URL not found)');
+}
+
+function extractGoogleFontUrl(result: SiteAuditResult): string {
+  // Check if Google Fonts is in providers
+  if (!result.providers.some(p => p.includes('Google Fonts'))) {
+    return '';
+  }
+  
+  // Look for Google Fonts URL in font assets
+  const googleFontAsset = result.fontAssetUrls.find(url => 
+    url.includes('fonts.googleapis.com') || url.includes('fonts.gstatic.com')
+  );
+  
+  if (googleFontAsset && googleFontAsset.includes('fonts.googleapis.com')) {
+    return escapeCsvValue(googleFontAsset);
+  }
+  
+  // Try to construct Google Fonts URL from font families if asset URL not found
+  if (result.fontFamilies.length > 0) {
+    const families = result.fontFamilies
+      .filter(f => !IGNORED_FONT_FAMILY_VALUES.has(f.toLowerCase()))
+      .map(f => f.replace(/\s+/g, '+'))
+      .slice(0, 5); // Limit to first 5 fonts
+    
+    if (families.length > 0) {
+      return escapeCsvValue(`https://fonts.googleapis.com/css?family=${families.join('|')}`);
+    }
+  }
+  
+  return escapeCsvValue('Google Fonts detected (URL not found)');
 }
