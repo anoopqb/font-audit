@@ -186,7 +186,7 @@ async function renderDetail(siteKey) {
 
   detailContent.innerHTML = [
     renderSection('Providers', `<div class="pill-row">${renderPills(siteReport.providers, 'pill pill--accent')}</div>`),
-    renderSection('Custom Font Families', `<div class="pill-row">${renderPills(siteReport.fontFamilies, 'pill')}</div>`),
+    renderSection('Custom Font Families', renderFontFamiliesWithWeights(siteReport.fontFamiliesWithWeights || [], siteReport.fontFamilies)),
     renderSection('System/Fallback Fonts', `<div class="pill-row">${renderPills(siteReport.systemFonts || [], 'pill pill--warning')}</div>`),
     renderSection('Font Assets', renderLinkList(siteReport.fontAssetUrls)),
     renderSection('LLM Enrichment', renderLlmBlock(siteReport.llm)),
@@ -224,6 +224,9 @@ function renderPages(pages) {
       <p class="tiny">${escapeHtml(page.pageUrl)}</p>
       <div class="kv-grid">
         ${renderKvItem('Providers', `<div class="pill-row">${renderPills(page.providers, 'pill pill--accent')}</div>`)}
+        ${page.computedFontFamiliesWithWeights && page.computedFontFamiliesWithWeights.length > 0 
+          ? renderKvItem('Fonts with Weights', renderFontFamiliesWithWeights(page.computedFontFamiliesWithWeights, []))
+          : ''}
         ${renderKvItem('Computed Families', `<div class="pill-row">${renderPills(page.computedFontFamilies, 'pill')}</div>`)}
         ${renderKvItem('Declared Families', `<div class="pill-row">${renderPills(page.declaredFontFamilies, 'pill')}</div>`)}
         ${renderKvItem('@font-face Families', `<div class="pill-row">${renderPills(page.fontFaceFamilies, 'pill')}</div>`)}
@@ -275,6 +278,21 @@ function renderPills(values, className) {
     return '<span class="tiny">None</span>';
   }
   return values.map((value) => `<span class="${className}">${escapeHtml(value)}</span>`).join('');
+}
+
+function renderFontFamiliesWithWeights(familiesWithWeights, fallbackFamilies) {
+  // If we have weights data, use it
+  if (familiesWithWeights && familiesWithWeights.length > 0) {
+    return `<div class="pill-row">${familiesWithWeights.map((fontData) => {
+      const variantsText = fontData.variants && fontData.variants.length > 0 
+        ? ` <span class="font-weight-badge">${fontData.variants.join(', ')}</span>` 
+        : '';
+      return `<span class="pill">${escapeHtml(fontData.family)}${variantsText}</span>`;
+    }).join('')}</div>`;
+  }
+  
+  // Fallback to simple list if no weight data
+  return `<div class="pill-row">${renderPills(fallbackFamilies || [], 'pill')}</div>`;
 }
 
 function renderLlmStatus(llm) {

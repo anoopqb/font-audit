@@ -35,11 +35,18 @@ interface FontFaceRecord {
   display: string;
 }
 
+interface FontFamilyWithWeights {
+  family: string;
+  weights: string[];
+  variants: string[];  // Format: "400 normal", "400 italic", "700 normal"
+}
+
 interface PageAuditResult {
   pageUrl: string;
   title: string;
   providers: string[];
   computedFontFamilies: string[];
+  computedFontFamiliesWithWeights: FontFamilyWithWeights[];
   declaredFontFamilies: string[];
   fontFaceFamilies: string[];
   systemFonts: string[];
@@ -57,6 +64,7 @@ interface BrowserPageAuditData {
   headFontReferences: FontHeadReference[];
   stylesheetUrls: string[];
   computedFontFamilies: string[];
+  computedFontFamiliesWithWeights: FontFamilyWithWeights[];
   declaredFontFamilies: string[];
   fontFaceRules: FontFaceRecord[];
   cssImportUrls: string[];
@@ -81,6 +89,7 @@ interface SiteAuditResult {
   auditedPageCount: number;
   providers: string[];
   fontFamilies: string[];
+  fontFamiliesWithWeights: FontFamilyWithWeights[];
   systemFonts: string[];
   fontAssetUrls: string[];
   outputFile: string;
@@ -128,12 +137,6 @@ const IGNORED_FONT_FAMILY_VALUES = new Set([
   'default',
   'auto',
   'arial',
-  'Helvetica',
-  'Arial',
-  'Arial, sans-serif',
-  'Arial, Helvetica, sans-serif',
-  'Arial, Helvetica, sans-serif',
-  '
 ]);
 
 test.describe('Batch Font Audit', () => {
@@ -292,6 +295,9 @@ async function auditWebsiteFonts(
   const siteFamilies = normalizeFontFamilyEntries(pageResults.flatMap((result) => result.computedFontFamilies.concat(result.declaredFontFamilies, result.fontFaceFamilies)));
   const siteSystemFonts = uniqueSorted(pageResults.flatMap((result) => result.systemFonts));
   const siteFontAssets = uniqueSorted(pageResults.flatMap((result) => result.fontAssetUrls.concat(result.requestedFontUrls)));
+  
+  // Aggregate font families with weights from all pages
+  const siteFontFamiliesWithWeights = aggregateFontWeights(pageResults);
 
   const llm = await enrichSiteAuditWithLLM(llmConfig, {
     website: baseUrl,
@@ -315,6 +321,7 @@ async function auditWebsiteFonts(
     auditedPageCount: pageResults.length,
     providers: siteProviders,
     fontFamilies: siteFamilies,
+    fontFamiliesWithWeights: siteFontFamiliesWithWeights,
     systemFonts: siteSystemFonts,
     fontAssetUrls: siteFontAssets,
     llm,
@@ -330,6 +337,7 @@ async function auditWebsiteFonts(
     auditedPageCount: pageResults.length,
     providers: siteProviders,
     fontFamilies: siteFamilies,
+    fontFamiliesWithWeights: siteFontFamiliesWithWeights,
     systemFonts: siteSystemFonts,
     fontAssetUrls: siteFontAssets,
     outputFile,
@@ -403,6 +411,45 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
       const computedFontFamilies = keepIntact(
         Array.from(document.querySelectorAll('*')).map((element) => getComputedStyle(element).fontFamily)
       );
+      
+      // Collect font families with their weights and styles
+      const fontFamilyWeightMap = new Map<string, Set<string>>();
+      const fontFamilyVariantMap = new Map<string, Set<string>>();
+      for (const element of Array.from(document.querySelectorAll('*'))) {
+        const style = getComputedStyle(element);
+        const fontFamily = style.fontFamily;
+        const fontWeight = style.fontWeight;
+        const fontStyle = style.fontStyle;
+        
+        if (fontFamily && fontWeight) {
+          if (!fontFamilyWeightMap.has(fontFamily)) {
+            fontFamilyWeightMap.set(fontFamily, new Set());
+          }
+          if (!fontFamilyVariantMap.has(fontFamily)) {
+            fontFamilyVariantMap.set(fontFamily, new Set());
+          }
+          fontFamilyWeightMap.get(fontFamily)!.add(fontWeight);
+          
+          // Create variant string like "400 normal" or "700 italic"
+          const variant = `${fontWeight} ${fontStyle || 'normal'}`;
+          fontFamilyVariantMap.get(fontFamily)!.add(variant);
+        }
+      }
+      
+      const computedFontFamiliesWithWeights = Array.from(fontFamilyWeightMap.entries()).map(([family, weights]) => ({
+        family,
+        weights: Array.from(weights).sort((a, b) => parseInt(a) - parseInt(b)),
+        variants: Array.from(fontFamilyVariantMap.get(family) || []).sort((a, b) => {
+          const [weightA, styleA] = a.split(' ');
+          const [weightB, styleB] = b.split(' ');
+          const weightDiff = parseInt(weightA) - parseInt(weightB);
+          if (weightDiff !== 0) return weightDiff;
+          if (styleA === styleB) return 0;
+          if (styleA === 'normal') return -1;
+          if (styleB === 'normal') return 1;
+          return styleA.localeCompare(styleB);
+        })
+      }));
 
       const declaredFontFamilies: string[] = [];
       const fontFaceRules: Array<{ family: string; sources: string[]; weight: string; style: string; display: string }> = [];
@@ -457,6 +504,7 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
         headFontReferences,
         stylesheetUrls: unique(stylesheetUrls),
         computedFontFamilies,
+        computedFontFamiliesWithWeights,
         declaredFontFamilies: unique(declaredFontFamilies),
         fontFaceRules,
         cssImportUrls: unique(cssImportUrls),
@@ -492,6 +540,7 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
       title: pageData.title,
       providers,
       computedFontFamilies: computedCustom,
+      computedFontFamiliesWithWeights: pageData.computedFontFamiliesWithWeights,
       declaredFontFamilies: declaredCustom,
       fontFaceFamilies: fontFaceCustom,
       systemFonts: allSystemFonts,
@@ -509,6 +558,7 @@ async function auditPageFonts(page: any, context: any, pageUrl: string): Promise
       title: '',
       providers: [],
       computedFontFamilies: [],
+      computedFontFamiliesWithWeights: [],
       declaredFontFamilies: [],
       fontFaceFamilies: [],
       systemFonts: [],
@@ -792,6 +842,77 @@ function separateSystemFonts(values: string[]): { customFonts: string[]; systemF
   };
 }
 
+function aggregateFontWeights(pageResults: PageAuditResult[]): FontFamilyWithWeights[] {
+  const weightMap = new Map<string, Set<string>>();
+  const variantMap = new Map<string, Set<string>>();
+  
+  // Aggregate weights and variants from all pages
+  for (const page of pageResults) {
+    for (const fontData of page.computedFontFamiliesWithWeights) {
+      // Split the font family declaration to get individual fonts
+      const fontStack = fontData.family.split(',').map((f) => cleanCssValue(f)).filter(Boolean);
+      
+      // Only track the first font (primary/custom font) with weights
+      if (fontStack.length > 0) {
+        const primaryFont = fontStack[0];
+        if (!IGNORED_FONT_FAMILY_VALUES.has(primaryFont.toLowerCase())) {
+          if (!weightMap.has(primaryFont)) {
+            weightMap.set(primaryFont, new Set());
+          }
+          if (!variantMap.has(primaryFont)) {
+            variantMap.set(primaryFont, new Set());
+          }
+          fontData.weights.forEach((weight) => weightMap.get(primaryFont)!.add(weight));
+          fontData.variants.forEach((variant) => variantMap.get(primaryFont)!.add(variant));
+        }
+      }
+    }
+  }
+  
+  // Also include weights and styles from @font-face rules
+  for (const page of pageResults) {
+    for (const fontFace of page.fontFaceRules) {
+      const family = cleanCssValue(fontFace.family);
+      if (family && fontFace.weight) {
+        if (!weightMap.has(family)) {
+          weightMap.set(family, new Set());
+        }
+        if (!variantMap.has(family)) {
+          variantMap.set(family, new Set());
+        }
+        weightMap.get(family)!.add(fontFace.weight);
+        
+        // Create variant from weight and style
+        const style = fontFace.style || 'normal';
+        const variant = `${fontFace.weight} ${style}`;
+        variantMap.get(family)!.add(variant);
+      }
+    }
+  }
+  
+  return Array.from(weightMap.entries())
+    .map(([family, weights]) => ({
+      family,
+      weights: Array.from(weights).sort((a, b) => {
+        const numA = parseInt(a) || 0;
+        const numB = parseInt(b) || 0;
+        return numA - numB;
+      }),
+      variants: Array.from(variantMap.get(family) || []).sort((a, b) => {
+        const [weightA, styleA] = a.split(' ');
+        const [weightB, styleB] = b.split(' ');
+        const weightDiff = parseInt(weightA) - parseInt(weightB);
+        if (weightDiff !== 0) return weightDiff;
+        // Sort by style: normal before italic/oblique
+        if (styleA === styleB) return 0;
+        if (styleA === 'normal') return -1;
+        if (styleB === 'normal') return 1;
+        return styleA.localeCompare(styleB);
+      })
+    }))
+    .sort((a, b) => a.family.localeCompare(b.family));
+}
+
 function detectProvidersFromValues(values: string[]): string[] {
   const providers = new Set<string>();
 
@@ -854,20 +975,26 @@ async function generateConsolidatedCSV(results: SiteAuditResult[], outputFile: s
   const rows: string[] = [];
   
   // CSV Header
-  rows.push('Project Name,Project URL,Custom Font Families,Font Assets,Typekit URL,Google Font URL');
+  rows.push('Project Name,Project URL,Custom Font Families');
   
   // CSV Data Rows
   for (const result of results) {
     const projectName = escapeCsvValue(result.name);
     const projectUrl = escapeCsvValue(result.website);
-    const customFonts = escapeCsvValue(result.fontFamilies.join('; '));
-    const fontAssets = escapeCsvValue(result.fontAssetUrls.join('; '));
     
-    // Extract provider-specific URLs
-    const typekitUrl = extractTypekitUrl(result);
-    const googleFontUrl = extractGoogleFontUrl(result);
+    // Format fonts with weight and style variants: "Arial (400 normal, 400 italic, 700 normal)"
+    const fontsWithWeights = result.fontFamiliesWithWeights
+      .map(f => {
+        if (f.variants && f.variants.length > 0) {
+          return `${f.family} (${f.variants.join(', ')})`;
+        }
+        return f.family;
+      })
+      .join('; ');
     
-    rows.push(`${projectName},${projectUrl},${customFonts},${fontAssets},${typekitUrl},${googleFontUrl}`);
+    const customFonts = escapeCsvValue(fontsWithWeights);
+    
+    rows.push(`${projectName},${projectUrl},${customFonts}`);
   }
   
   const csvContent = rows.join('\n');
