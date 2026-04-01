@@ -245,6 +245,28 @@ h3 {
 .pill--warning { background: rgba(154, 106, 24, 0.12); border-color: rgba(154, 106, 24, 0.28); }
 .pill--error { background: rgba(167, 44, 44, 0.12); border-color: rgba(167, 44, 44, 0.28); }
 
+.font-weight-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(45, 125, 104, 0.18);
+  font-size: 0.75rem;
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--mint);
+  font-weight: 500;
+}
+
+.font-weight-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(45, 125, 104, 0.18);
+  font-size: 0.75rem;
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--mint);
+  font-weight: 500;
+}
+
 .detail-meta {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
