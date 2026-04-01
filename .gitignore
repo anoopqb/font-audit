@@ -8,6 +8,7 @@ node_modules/
 /playwright/.auth/
 /output/*
 !/output/.gitkeep
+.pnpm-store/
 
 # OS/editor noise
 .DS_Store

@@ -169,6 +169,8 @@ h3 {
   color: var(--ink);
   font: inherit;
   cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
 }
 
 .ghost-button:hover {

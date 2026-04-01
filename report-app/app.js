@@ -2,6 +2,7 @@ const summaryCards = document.getElementById('summaryCards');
 const tableBody = document.getElementById('siteTableBody');
 const searchInput = document.getElementById('searchInput');
 const refreshButton = document.getElementById('refreshButton');
+const downloadCsvButton = document.getElementById('downloadCsvButton');
 const listView = document.getElementById('listView');
 const detailView = document.getElementById('detailView');
 const detailTitle = document.getElementById('detailTitle');
@@ -41,6 +42,9 @@ async function loadSummary(forceRefresh) {
   state.filteredSites = state.summary.results.slice();
   renderSummaryCards();
   renderRoute();
+  
+  // Check if CSV exists and show/hide download button
+  await checkCsvAvailability();
 }
 
 function renderSummaryCards() {
@@ -54,7 +58,7 @@ function renderSummaryCards() {
     { label: 'Websites', value: summary.totalWebsites, meta: `${summary.successfulWebsites} successful` },
     { label: 'Failures', value: summary.failedWebsites, meta: summary.failures.length ? 'Review flagged sites' : 'No failures in this run' },
     { label: 'Batch Size', value: summary.batchSize, meta: summary.maxPages > 0 ? `Max ${summary.maxPages} pages/site` : 'Full page-sitemap coverage' },
-    { label: 'LLM', value: summary.llm.enabled ? summary.llm.model : 'Disabled', meta: `${summary.llm.provider} @ ${summary.llm.endpoint}` },
+    { label: 'LLM', value: summary.llm && summary.llm.enabled ? summary.llm.model : 'Disabled', meta: summary.llm ? `${summary.llm.provider} @ ${summary.llm.endpoint}` : 'N/A' },
   ];
 
   summaryCards.innerHTML = cards.map((card) => `
@@ -104,7 +108,7 @@ function renderTable() {
       site.website,
       site.providers.join(' '),
       site.fontFamilies.join(' '),
-      site.llm.status,
+      (site.llm && site.llm.status) || '',
     ].join(' ').toLowerCase();
 
     return haystack.includes(query);
@@ -129,7 +133,7 @@ function renderTable() {
         <td><div class="pill-row">${renderPills(site.providers, 'pill pill--accent')}</div></td>
         <td>
           <div class="pill-row">${renderPills(site.fontFamilies.slice(0, 5), 'pill')}</div>
-          <div class="tiny">${escapeHtml(`${site.fontFamilies.length} families`)}</div>
+          <div class="tiny">${escapeHtml(`${site.fontFamilies.length} custom`)}</div>
         </td>
         <td>
           <div>${escapeHtml(`${site.auditedPageCount}/${site.pageCount}`)}</div>
@@ -174,14 +178,16 @@ async function renderDetail(siteKey) {
   detailSubtitle.textContent = `${siteReport.website} • ${siteReport.auditedPageCount}/${siteReport.pageCount} pages audited`;
   detailMeta.innerHTML = `
     ${renderDetailMetaCard('Providers', String(siteReport.providers.length), siteReport.providers.join(', ') || 'None')}
-    ${renderDetailMetaCard('Font Families', String(siteReport.fontFamilies.length), 'Normalized across audited pages')}
+    ${renderDetailMetaCard('Custom Fonts', String(siteReport.fontFamilies.length), 'Normalized across audited pages')}
+    ${renderDetailMetaCard('System Fonts', String((siteReport.systemFonts || []).length), 'Fallback fonts detected')}
     ${renderDetailMetaCard('Font Assets', String(siteReport.fontAssetUrls.length), 'Files discovered in CSS or network')}
-    ${renderDetailMetaCard('LLM', siteReport.llm.status, `${siteReport.llm.provider}:${siteReport.llm.model}`)}
+    ${renderDetailMetaCard('LLM', siteReport.llm && siteReport.llm.status || 'unknown', siteReport.llm ? `${siteReport.llm.provider}:${siteReport.llm.model}` : 'N/A')}
   `;
 
   detailContent.innerHTML = [
     renderSection('Providers', `<div class="pill-row">${renderPills(siteReport.providers, 'pill pill--accent')}</div>`),
-    renderSection('Font Families', `<div class="pill-row">${renderPills(siteReport.fontFamilies, 'pill')}</div>`),
+    renderSection('Custom Font Families', `<div class="pill-row">${renderPills(siteReport.fontFamilies, 'pill')}</div>`),
+    renderSection('System/Fallback Fonts', `<div class="pill-row">${renderPills(siteReport.systemFonts || [], 'pill pill--warning')}</div>`),
     renderSection('Font Assets', renderLinkList(siteReport.fontAssetUrls)),
     renderSection('LLM Enrichment', renderLlmBlock(siteReport.llm)),
     renderSection('Pages', renderPages(siteReport.pages)),
@@ -221,6 +227,7 @@ function renderPages(pages) {
         ${renderKvItem('Computed Families', `<div class="pill-row">${renderPills(page.computedFontFamilies, 'pill')}</div>`)}
         ${renderKvItem('Declared Families', `<div class="pill-row">${renderPills(page.declaredFontFamilies, 'pill')}</div>`)}
         ${renderKvItem('@font-face Families', `<div class="pill-row">${renderPills(page.fontFaceFamilies, 'pill')}</div>`)}
+        ${renderKvItem('System/Fallback Fonts', `<div class="pill-row">${renderPills(page.systemFonts || [], 'pill pill--warning')}</div>`)}
         ${renderKvItem('Head References', renderHeadReferences(page.headFontReferences))}
         ${renderKvItem('Stylesheets', renderLinkList(page.stylesheetUrls))}
         ${renderKvItem('CSS Imports', renderLinkList(page.cssImportUrls))}
@@ -335,4 +342,17 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+async function checkCsvAvailability() {
+  try {
+    const response = await fetch('/output/font-audit-consolidated.csv', { method: 'HEAD' });
+    if (response.ok) {
+      downloadCsvButton.style.display = 'inline-block';
+    } else {
+      downloadCsvButton.style.display = 'none';
+    }
+  } catch {
+    downloadCsvButton.style.display = 'none';
+  }
 }

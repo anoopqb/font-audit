@@ -147,7 +147,8 @@ async function processSitemap(
     } else if (isPageSitemapUrl(sitemapResult.url)) {
       pageSitemapUrl = sitemapResult.url;
     } else {
-      throw new Error('Fetched sitemap is not an index and is not page-sitemap.xml');
+      // Accept flat sitemap.xml (e.g., Next.js sites)
+      pageSitemapUrl = sitemapResult.url;
     }
 
     const urls = extractUrlsFromSitemap(pageSitemapContent);
